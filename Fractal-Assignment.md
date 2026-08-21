@@ -269,7 +269,6 @@ The thresholds below are proposed operational guardrails for this case study and
 
 ### Example Autonomous Compensation Rule
 
-### Example Autonomous Compensation Rule
 
 ```
 IF request is eligible
