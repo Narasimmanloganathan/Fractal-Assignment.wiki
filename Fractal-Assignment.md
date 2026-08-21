@@ -414,4 +414,5 @@ Before completing the transfer, the bot must verify that:
 * The complete conversation history is available to the Tier-2 agent.
 * No unsupported conclusions are added to the handoff summary.
 
-> **Note**: The example thresholds for repeated intent, sentiment score, and intent confidence are based on the case-study requirements. Production thresholds should be configurable and governed by the organization's customer support policies.
+
+***
