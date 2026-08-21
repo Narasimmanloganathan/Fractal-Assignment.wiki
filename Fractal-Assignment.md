@@ -12,6 +12,7 @@ For executive reporting, Tableau uses **fct_mktg_leads_deduped**, which applies 
 <p align="center">
 <img width="500" height="600" alt="Flow diagram" src="https://github.com/user-attachments/assets/5c0271c6-785d-4770-80ca-bf98256595c8" />
 </p>
+
 ### Which Data Source Should I Use?
 
 | Use case | Data source |
