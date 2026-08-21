@@ -209,3 +209,79 @@ Every production asset should identify:
 * Related resources
 
 Review documentation when business logic or dependencies change.
+
+## 3.2 Practical Rewrite
+
+### Marketing Attribution Touchpoints
+
+**Table**: mart_attribution_touchpoints_v1
+**Asset type**: Data mart
+**Status**: Production
+**Refresh frequency**: Hourly
+
+### Business Purpose
+
+The mart_attribution_touchpoints_v1 table contains marketing touchpoint data from Facebook and Google. It associates advertising clicks with users to support marketing attribution analysis.
+
+### Matching Logic
+
+The table uses the following logic to associate a click with a user:
+
+1. Retrieve click data from Facebook and Google.
+1. Match each click to a user by using user_id.
+1. If user_id is NULL, use the IP address as a fallback matching method.
+
+> Warning: IP address matching can produce inaccurate user associations. Consider this limitation when analyzing records where user_id is NULL.
+
+### Attribution Models
+
+The attribution_model field supports the following values:
+
+| Value | Description | Status |
+| --- | --- | --- |
+| `first_touch` | Identifies the first-touch attribution model. | Supported |
+| `last_touch` | Identifies the last-touch attribution model. | Supported |
+| `linear` | Identifies the linear attribution model. | Beta |
+
+> Beta: The linear attribution model is currently in beta testing. Contact the Operations team before using this model.
+
+
+***
+# Part 4: Systems Thinking & Framework Design
+
+## AI Customer Support Bot – Decision & Escalation Guide
+
+### Purpose
+This guide defines the operational rules for an AI Customer Support Bot handling post-order support requests. It separates decisions the bot can execute autonomously from conditions requiring Tier-2 human review.
+
+The thresholds below are proposed operational guardrails for this case study and should be validated against the organization's production refund, safety, fraud, and customer support policies before implementation.
+
+### Autonomous Resolution Logic
+
+| Intent | Required Data Inputs | Autonomous Action | Hard Guardrails / Limits |
+| --- | --- | --- | --- |
+| **A. Late Delivery Inquiry** | Order status, promised ETA, current timestamp, driver GPS/location delta, driver status, previous delay notifications | Provide current status; calculate updated ETA; trigger automated driver ping when supported; notify customer of delay; issue approved low-value service credit | Escalate if driver cannot be located, delay exceeds configured maximum, repeated driver contact fails, customer reports a safety issue, or compensation exceeds autonomous limit |
+| **B. Missing / Incomplete Order** | Order ID, itemized receipt, delivered status, missing item(s), item value, previous refund history | Confirm affected items and issue refund/credit for eligible missing items within configured limit | Escalate when claim value exceeds limit, refund frequency exceeds policy, entire high-value order is reported missing, or fraud/risk rules trigger |
+| **C. Damaged / Quality Issue** | Order details, affected items, item value, complaint category, optional image evidence, refund history | Record quality complaint and issue refund/credit for eligible low-risk quality issues within configured limit | Immediately escalate allergy, illness, contamination, foreign-object, tampering, or other safety-related reports; escalate compensation above autonomous limit |
+| **D. Address / Delivery Instructions Change** | Order status, driver assignment, current driver location, original address, requested address/instructions, delivery-zone eligibility | Update delivery instructions or address when the order state and delivery policy permit it; notify driver through supported workflow | Do not autonomously change address when delivery is completed, new address is outside the eligible area, pricing materially changes, or the change creates a safety/security concern |
+
+### Example Autonomous Compensation Rule
+
+IF request is eligible 
+AND compensation <= $15 
+AND lifetime refund frequency <= 3 
+AND no safety or fraud trigger exists 
+THEN
+ resolve autonomously 
+ELSE
+ escalate to Tier-2
+
+## Deterministic Escalation Engine (AI to Human Hand-off)
+
+The escalation engine defines the conditions under which the AI Customer Support Bot must stop autonomous handling and transfer the conversation to a live Tier-2 agent.
+
+The objective is to ensure that high-risk, ambiguous, sensitive, or unresolved customer issues are handled by a human agent without requiring the customer to repeat information already provided to the bot.
+
+<p align="center">
+  <img width="504" height="600" alt="Escalation Flowchart" src="https://github.com/user-attachments/assets/bf9e5c6c-e41a-4db9-8260-6c59a9cac3f3" />
+</p>
