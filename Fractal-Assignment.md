@@ -56,17 +56,19 @@ The proposed structure follows four principles:
 Meeting notes and temporary SQL snippets should not serve as canonical documentation. Where they contain useful information, that information should be incorporated into the relevant canonical page.
 
 ## 2.2 Standard Data Asset Template
+Use the following template when documenting a new production data model, table, view, or KPI.
 
-# <Asset Name>
+```markdown
+# {Asset Name}
 
 ## Overview
 
 **Asset type:** Table | View | Data Model | KPI  
 **Status:** Draft | Production | Deprecated  
-**Business domain:** <Marketing / Growth / Finance / Other>  
-**Owner:** <Team or role>  
-**Technical owner:** <Team or role>  
-**Last reviewed:** <YYYY-MM-DD>
+**Business domain:** {Marketing / Growth / Finance / Other}  
+**Owner:** {Team or role}  
+**Technical owner:** {Team or role}  
+**Last reviewed:** {YYYY-MM-DD}
 
 ## Business Purpose
 
@@ -80,19 +82,19 @@ Provide a plain-language definition of the dataset, model, or KPI.
 
 | Property | Value |
 |---|---|
-| Database | `<database>` |
-| Schema | `<schema>` |
-| Object | `<object_name>` |
-| Grain | <one row per...> |
-| Primary key | `<field_name>` |
-| Refresh frequency | <hourly/daily/etc.> |
-| Data latency | <expected latency> |
+| Database | `{database}` |
+| Schema | `{schema}` |
+| Object | `{object_name}` |
+| Grain | {one row per...} |
+| Primary key | `{field_name}` |
+| Refresh frequency | {hourly/daily/etc.} |
+| Data latency | {expected latency} |
 
 ## Key Fields
 
 | Field | Type | Description |
 |---|---|---|
-| `<field_name>` | `<type>` | <description> |
+| `{field_name}` | `{type}` | {description} |
 
 ## Business Logic
 
@@ -100,27 +102,27 @@ Describe the transformations, calculations, filters, and deduplication rules app
 
 ## Filters and Exclusions
 
-- `<Filter or exclusion>`
-- `<Filter or exclusion>`
+- {Filter or exclusion}
+- {Filter or exclusion}
 
 ## Data Lineage
 
 ### Upstream
 
-- `<source_table>`
-- `<source_model>`
+- `{source_table}`
+- `{source_model}`
 
 ### Downstream
 
-- `<downstream_model>`
-- `<Dashboard/report>`
-- `<KPI>`
+- `{downstream_model}`
+- {Dashboard/report}
+- {KPI}
 
 ## Caveats and Edge Cases
 
-> **Note:** `<Important contextual information.>`
+> **Note:** {Important contextual information.}
 
-> **Warning:** `<Risk that could cause incorrect analysis or reporting.>`
+> **Warning:** {Risk that could cause incorrect analysis or reporting.}
 
 ## Validation
 
@@ -136,8 +138,8 @@ Describe how users can validate the asset and identify expected data quality che
 
 | Date | Change | Owner |
 |---|---|---|
-| YYYY-MM-DD | <Description> | <Owner> |
-
+| YYYY-MM-DD | {Description} | {Owner} |
+```
 
 ***
 
