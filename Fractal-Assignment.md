@@ -268,14 +268,18 @@ The thresholds below are proposed operational guardrails for this case study and
 
 ### Example Autonomous Compensation Rule
 
-IF request is eligible 
-AND compensation <= $15 
-AND lifetime refund frequency <= 3 
-AND no safety or fraud trigger exists 
+### Example Autonomous Compensation Rule
+
+```
+IF request is eligible
+AND compensation <= $15
+AND lifetime refund frequency <= 3
+AND no safety or fraud trigger exists
 THEN
- resolve autonomously 
+    resolve autonomously
 ELSE
- escalate to Tier-2
+    escalate to Tier-2
+```
 
 ## Deterministic Escalation Engine (AI to Human Hand-off)
 
@@ -344,6 +348,8 @@ The Tier-2 agent should receive the conversation context before joining so the c
 
 The bot must generate a structured metadata payload during escalation.
 
+
+```json
 {
   "conversation_id": "<conversation_id>",
   "customer_id": "<customer_id>",
@@ -374,6 +380,7 @@ The bot must generate a structured metadata payload during escalation.
   "recommended_next_action": "<recommended Tier-2 action>",
   "conversation_summary": "<chronological summary of the interaction>"
 }
+```
 
 ### Required Handoff Fields
 
@@ -394,3 +401,17 @@ The bot must generate a structured metadata payload during escalation.
 | `escalation_trigger` | Exact condition that caused the escalation |
 | `recommended_next_action` | Suggested next step for the Tier-2 agent |
 | `conversation_summary` | Brief chronological summary of the interaction |
+
+### Handoff Quality Requirements
+
+Before completing the transfer, the bot must verify that:
+
+* The escalation reason is clearly identified.
+* Required customer and order context is included.
+* Previous bot actions are recorded.
+* Any refunds or credits already issued are visible.
+* The customer request is summarized accurately.
+* The complete conversation history is available to the Tier-2 agent.
+* No unsupported conclusions are added to the handoff summary.
+
+> **Note**: The example thresholds for repeated intent, sentiment score, and intent confidence are based on the case-study requirements. Production thresholds should be configurable and governed by the organization's customer support policies.
