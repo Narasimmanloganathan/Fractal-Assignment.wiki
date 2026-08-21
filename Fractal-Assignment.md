@@ -9,8 +9,9 @@ For executive reporting, Tableau uses **fct_mktg_leads_deduped**, which applies 
 
 ### How a Raw Contact Becomes an Attributed Lead
 
+<p align="center">
 <img width="500" height="600" alt="Flow diagram" src="https://github.com/user-attachments/assets/5c0271c6-785d-4770-80ca-bf98256595c8" />
-
+</p>
 ### Which Data Source Should I Use?
 
 | Use case | Data source |
@@ -282,6 +283,114 @@ The escalation engine defines the conditions under which the AI Customer Support
 
 The objective is to ensure that high-risk, ambiguous, sensitive, or unresolved customer issues are handled by a human agent without requiring the customer to repeat information already provided to the bot.
 
+### Escalation Flow
+
 <p align="center">
-  <img width="504" height="600" alt="Escalation Flowchart" src="https://github.com/user-attachments/assets/bf9e5c6c-e41a-4db9-8260-6c59a9cac3f3" />
+<img width="504" height="600" alt="Escalation Flowchart" src="https://github.com/user-attachments/assets/3030bd04-163a-4d79-a7ad-0a06f0ae4bde" />
 </p>
+
+### Category 1: Intent & Data Triggers
+The bot must immediately stop autonomous resolution and escalate the conversation when the request involves a high-risk issue, requires human judgment, or cannot be resolved safely with available data.
+
+| Trigger | Example | Required Bot Behavior |
+| --- | --- | --- |
+| **Food safety issue** | Foreign object, contamination, spoiled food | Stop standard refund flow and escalate immediately |
+| **Severe allergy report** | Customer reports an allergic reaction or allergen exposure | Escalate immediately |
+| **Driver altercation** | Customer reports an argument, threat, harassment, or physical confrontation involving the driver | Escalate immediately |
+| **Customer safety concern** | Customer reports feeling unsafe during delivery | Escalate immediately |
+| **Suspected fraud** | Repeated abnormal refund requests or suspicious account activity | Escalate for investigation |
+| **High-value compensation** | Refund or credit exceeds the bot's approved autonomous threshold | Escalate for agent approval |
+| **Conflicting order data** | Order status, payment information, or delivery data is inconsistent across systems | Do not infer the correct value; escalate |
+| **Missing required data** | Required API data cannot be retrieved | Escalate |
+| **Unsupported request** | Requested action is outside the bot's authorized capabilities | Escalate |
+| **Customer requests a human** | Customer explicitly asks to speak with an agent | Escalate without further autonomous troubleshooting |
+
+> Important: Safety-related issues take priority over all other resolution rules. The bot must not continue routine troubleshooting or compensation processing after a safety trigger is detected.
+
+### Category 2: AI Performance & Sentiment Triggers
+
+The bot must also escalate when its confidence or interaction quality falls below defined operational thresholds.
+
+| Trigger | Threshold / Condition | Required Action |
+| --- | --- | --- |
+| **Low intent confidence** | Intent confidence score < 0.65 | Escalate |
+| **Repeated customer intent** | Customer repeats or restates the same issue 3 times | Escalate |
+| **Strong negative sentiment** | Sentiment polarity score < -0.6 | Escalate |
+| **Repeated bot failure** | Bot provides unsuccessful resolution attempts multiple times | Escalate |
+| **Ambiguous intent** | Multiple possible intents remain after clarification | Escalate |
+| **Conflicting intents** | Customer request maps to multiple resolution paths with conflicting actions | Escalate |
+| **API or system failure** | Bot cannot complete an approved action because a required service is unavailable | Escalate |
+| **Missing confidence** | Intent or sentiment scoring service fails to return a valid result | Escalate |
+| **Customer frustration** | Customer indicates that the bot is not understanding or resolving the issue | Escalate |
+
+### Handoff Protocol
+
+When an escalation condition is met, the bot must complete the following actions:
+
+1. Stop further autonomous decision-making for the affected issue.
+1. Do not execute additional refunds, credits, order changes, or other account-changing actions unless already approved.
+1. Preserve the complete conversation history.
+1. Generate a concise summary of the customer's issue.
+1. Record the escalation condition that triggered the transfer.
+1. Include relevant customer, order, and operational data.
+1. Record actions already performed by the bot.
+1. Route the conversation to the appropriate Tier-2 queue.
+1. Inform the customer that the conversation is being transferred to a live support agent.
+1. Pass the complete handoff payload to the human agent console.
+
+The Tier-2 agent should receive the conversation context before joining so the customer does not need to explain the issue again.
+
+### Handoff Payload Specification
+
+The bot must generate a structured metadata payload during escalation.
+
+{
+  "conversation_id": "<conversation_id>",
+  "customer_id": "<customer_id>",
+  "order_id": "<order_id>",
+  "detected_intent": "<intent_name>",
+  "intent_confidence": 0.62,
+  "sentiment_score": -0.72,
+  "issue_summary": "<concise summary of the customer issue>",
+  "customer_request": "<requested resolution>",
+  "order_context": {
+    "order_status": "<status>",
+    "order_value": "<amount>",
+    "delivery_status": "<status>",
+    "driver_status": "<status>"
+  },
+  "affected_items": [
+    "<item_name>"
+  ],
+  "actions_already_taken": [
+    "<bot action>"
+  ],
+  "refund_or_credit": {
+    "amount": 0,
+    "currency": "USD"
+  },
+  "escalation_category": "<Intent & Data | AI Performance & Sentiment>",
+  "escalation_trigger": "<specific trigger>",
+  "recommended_next_action": "<recommended Tier-2 action>",
+  "conversation_summary": "<chronological summary of the interaction>"
+}
+
+### Required Handoff Fields
+
+| Field | Description |
+| --- | --- |
+| `conversation_id` | Unique identifier for the current support conversation |
+| `customer_id` | Unique customer identifier |
+| `order_id` | Order associated with the issue |
+| `detected_intent` | Intent identified by the bot |
+| `intent_confidence` | Confidence score for the detected intent |
+| `sentiment_score` | Current customer sentiment score |
+| `issue_summary` | Concise summary of the reported issue |
+| `customer_request` | Resolution requested by the customer |
+| `order_context` | Relevant order, delivery, and driver information |
+| `actions_already_taken` | Actions completed by the bot before escalation |
+| `refund_or_credit` | Any compensation already issued |
+| `escalation_category` | Category responsible for the escalation |
+| `escalation_trigger` | Exact condition that caused the escalation |
+| `recommended_next_action` | Suggested next step for the Tier-2 agent |
+| `conversation_summary` | Brief chronological summary of the interaction |
